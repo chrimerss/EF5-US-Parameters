@@ -180,7 +180,7 @@ In the last four regions, the rivers already got too little water, and the new f
 - The gain is modest and doesn't hold everywhere: the calibrated set is better at 61% of the 731 other gauges. Among these, it is no better in the Missouri basin (0.44 for both, 30 gauges) and worse in the basins of the Arkansas, White and Red rivers (0.34 against 0.45, 47 gauges). In Texas both files are close to zero, and in the deserts of the Southwest both are far below it, `crest.txt` more so. One set for the whole country can't fit all of these.
 - It misses more floods than `crest.txt` and gives fewer false ones: about 40% fewer at the gauges of the calibration, a quarter fewer at the others.
 - All of this is from the three years that the calibration used, and from rivers that drain at most 3,100 km². At 46 larger ones, of 3,000 to 9,000 km², the efficiency was 0.27, against 0.17 with `crest.txt`. The set hasn't been tested on rivers that drain more than 10,000 km².
-- With steps of 5 minutes, and with the evaporation maps read as they are, which gives each month the map of the next one, the efficiency at the 289 gauges is 0.31, against 0.23. For this comparison, `leaki` and `under` of `crest.txt` were converted to the shorter steps (0.52 and 0.00019).
+- With steps of 5 minutes, and with the evaporation maps read as they are, which gives each month the map of the next one, the efficiency at the 289 gauges is 0.31, against 0.22 with `crest.txt` as it is.
 - The runs had no snow model. Where 15% or more of the precipitation falls as snow, the result is mixed: at 90 gauges, most of them in the West, both files fail (-0.49, against -0.39 with `crest.txt`), and at 21 others the calibrated set is better (0.34 against 0.28).
 
 **What to know**
