@@ -47092,9 +47092,9 @@ fc_grid=crest_params/ksat_usa.tif
 b_grid=crest_params/b_usa.tif
 gauge=0
 wm=1.0
-b=1.0
+b=0.05
 im=0.01 
-ke=1.0
+ke=1.5
 fc=1.00 
 iwu=75.0 
 
