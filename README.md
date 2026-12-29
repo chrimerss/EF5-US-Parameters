@@ -22,7 +22,7 @@ Digital Elevation Model (DEM) data and its derivatives (Flow direction and accum
 
 EF5 configuration files for CREST+KW+LR and SAC-SMA+KW+LR are also included.
 
-**Changed in December 2026:** the maps in `PET` held the squares of the evaporation and now hold the evaporation itself, which changes the flows in every long run (see [Evaporation](#evaporation)). The soil and evaporation maps now also have numbers in [Canada and Mexico](#canada-and-mexico). In `crest.txt`, `b` went from 1.0 to 0.05 and `ke` from 1.0 to 1.5, because CREST gave far too much water once the evaporation was right (see [CREST's factors](#crests-factors)). `crest_calibrated.txt` is new. Its factors were calibrated against river gauges, but they don't suit HyDROSLab's EF5 (see [The calibrated set](#the-calibrated-set)).
+**Changed in December 2026:** the maps in `PET` held the squares of the evaporation and now hold the evaporation itself, which changes the flows in every long run (see [Evaporation](#evaporation)). The soil and evaporation maps now also have numbers in [Canada and Mexico](#canada-and-mexico). In `crest.txt`, `b` went from 1.0 to 0.05 and `ke` from 1.0 to 1.5, because CREST gave far too much water once the evaporation was right (see [CREST's factors](#crests-factors)). `crest_regional.txt` is new. It reads ten maps of its own, which fit rivers that they hadn't seen better than one set of factors for the whole country (see [The regional maps](#the-regional-maps)).
 
 ## Canada and Mexico
 
@@ -119,7 +119,7 @@ If you give each month its own evaporation map, as described under [Evaporation]
 | Flood days of the gauges that the run also had | 66% | 81% | **69%** |
 | Flood days of the run that the gauges didn't have | 79% | 84% | **75%** |
 
-With the corrected maps, the new factors have a better efficiency than the old ones at 82% of these gauges. Against the old files, it is better at 64%, but the highest hour is nearer to the gauge's with the old files at 61%. The rivers still get too much water, above all in summer. With the same maps and factors, HyDROSLab's EF5 gives them 1.4 times as much as the program used for the first table (1.3 to 1.5 times at half of the gauges). With the new factors, that program has 0.83 times the gauge's water at these 442 gauges and an efficiency of 0.22. No other factors were tried with HyDROSLab's EF5.
+With the corrected maps, the new factors have a better efficiency than the old ones at 82% of these gauges. Against the old files, it is better at 64%, but the highest hour is nearer to the gauge's with the old files at 61%. The rivers still get too much water, above all in summer. With the same maps and factors, HyDROSLab's EF5 gives them 1.4 times as much as the program used for the first table (1.3 to 1.5 times at half of the gauges). With the new factors, that program has 0.83 times the gauge's water at these 442 gauges and an efficiency of 0.22. No other factors were tried for this table.
 
 **Where they fit.** One number for the whole country doesn't fit everywhere. This is the water of the five years, run over gauge, as the median of each of the USGS's water resources regions (region 9 is left out, because it has only three gauges):
 
@@ -140,54 +140,59 @@ In the last four regions, the rivers already got too little water, and the new f
 
 **What to know**
 
-- The new factors were chosen by hand from the manual's ranges and a few runs. They aren't the result of a calibration; those in `crest_calibrated.txt` are (see [The calibrated set](#the-calibrated-set)). 0.05 brings the median of `b` close to the manual's usual 0.25, and 1.5 is the manual's highest `ke`. With 2.0, the rivers would have even less water in the first half of the year, and fewer floods would be found. The summer of 2022 suggested the new factors, but the comparison comes out the same without that water year.
+- The new factors were chosen by hand from the manual's ranges and a few runs. They aren't the result of a calibration. The maps of `crest_regional.txt` were fitted to river gauges (see [The regional maps](#the-regional-maps)). 0.05 brings the median of `b` close to the manual's usual 0.25, and 1.5 is the manual's highest `ke`. With 2.0, the rivers would have even less water in the first half of the year, and fewer floods would be found. The summer of 2022 suggested the new factors, but the comparison comes out the same without that water year.
 - With `under=0.0001`, half of the cells away from the rivers keep their slow water for four years or more. In runs that begin with little of it, the flows grow from year to year. The table's runs do this too: the water was 0.66 times the gauge's in 2022, 0.89 times in 2025, and 1.18 times in 2026, a dry year. And each of them began with the slow water of the run with the old factors, which has more of it. In one long run with the new factors, the rivers have less water than in the table: the runs that had gone on for a year had 6 to 8% less water in September than those that had just begun (medians).
 - These runs had steps of 10 minutes, but `crest.txt` has steps of 5. In a test at 20 small rivers over a year (with `ke=1.2`), steps of 5 minutes made the highest hour 1 to 5% higher, and changed the year's water and the low flows by less than 1%.
 - Use these factors only with the corrected evaporation maps. With the squares, the rivers would get too little water: with the old factors, the program of the first table already gave them 0.96 times the gauge's, and both new factors lower that. HyDROSLab's EF5 wasn't run with the squares and the new factors.
 
-## The calibrated set
+## The regional maps
 
-`crest_calibrated.txt` is `crest.txt` with factors that a search against river gauges found. It reads the same maps and is meant for steps of 5 minutes, too.
+`crest_regional.txt` is `crest.txt` with ten maps of its own, in `crest_regional_params`. They give each cell its own numbers for CREST and for the waves on the slopes and in the rivers, where `crest.txt` multiplies the public maps with the same factors in the whole country. The maps hold the final numbers, so all ten factors in the file are 1. Four other things differ from `crest.txt`: each month gets its own evaporation map (`FREQ=1d`), the states have a folder of their own, the gauges outside the maps are left out, and no output grids are asked for. The steps are 5 minutes, as in `crest.txt`.
 
-**It isn't for HyDROSLab's EF5.** The set was calibrated with the faster version of EF5 from the first table above, and https://github.com/chrimerss/EF5 in its version of October 2026 gives the same flow in the same cell. (With this file, these two put about one gauge in eight into different cells.) HyDROSLab's EF5 (d71621b) gives the rivers 1.4 times as much water as these two. `crest.txt` leaves the rivers a little too dry in them, which makes up for a part of that. The calibrated set doesn't, so HyDROSLab's EF5 fits worse with it: its median Kling-Gupta efficiency was 0.07, against 0.22 with `crest.txt`. That was at the 223 smaller gauges of the calibration (up to about 1,000 km²), over the water years 2022 to 2024, with steps of 10 minutes and each month's own evaporation map.
+**How they were made.** A small neural network learned how the factors depend on the soil, the land cover, the climate, the terrain, the groundwater and the radar's rain. It was trained at 999 USGS gauges with their hourly flows of the water years 2022 to 2024. These gauges aren't marked as regulated, get less than 15% of their precipitation as snow, and drain 9 to 3,100 km². Cells with similar land within about 75 km of a training gauge were also shifted part of the way toward the factors that suit this gauge best. Where a cell has a soil, climate or terrain that none of the training basins has, the maps mostly hold one set of factors for the whole country, the best one for the same gauges. That is so in about a third of the cells (between 25° and 49° N), above all in the mountains and deserts of the West. In rivers that drain more than 20,000 km², `alpha` and `beta` are 1.0, as in `crest.txt`.
 
-| Factor | `crest.txt` | `crest_calibrated.txt` |
+**How they fit.** 175 other gauges were set aside for a test at the end, together with all gauges up- and downstream of them. They aren't marked as regulated either, get as little snow, and drain 13 to 9,400 km². The water years 2025 and 2026 were kept out as well, at every gauge. Neither these gauges nor these years were used to make the maps, and the maps weren't changed after the first look at them. Half of the 175 gauges have a training gauge within 35 km, on another river. So the test shows how the maps do on other rivers, not in regions without any gauge.
+
+The numbers of both files ran over six years without a stop, with steps of 5 minutes and with the evaporation maps that each file reads (`crest.txt` those of the next month, `crest_regional.txt` each month's own). The efficiencies (Kling-Gupta, hourly flows) are medians over the gauges.
+
+| 175 gauges that weren't used for the maps | `crest.txt` | `crest_regional.txt` |
 |-|-|-|
-| `wm` | 1.0 | 2.2 |
-| `b` | 0.05 | 0.004 |
-| `ke` | 1.5 | 1.1 |
-| `fc` | 1.0 | 0.25 |
-| `im` | 0.01 | 0.012 |
-| `alpha0` | 1.0 | 2.1 |
-| `under` | 0.0001 | 600 |
-| `leaki` | 1.0 | 0.0015 |
+| Efficiency, water years 2025 and 2026 | 0.20 | **0.43** |
+| Flood days that the run also had | 60% | 64% |
+| Flood days that only the run had, for each one of the gauge | 3.1 | 1.4 |
+| Gauges with an efficiency above 0.5 | 13% | 43% |
+| Efficiency, water years 2022 to 2024 | 0.18 | **0.53** |
 
-`alpha` and `beta` stay at 1.0.
+- The maps are better at 83% of the gauges in 2025 and 2026. The median gains 0.23, with a standard error of 0.09. `b` and `ke` in `crest.txt` had been chosen with these gauges and years among others, so the comparison favours it.
+- A part of the gain comes from the evaporation months and the time step. With each month's own map and steps of 10 minutes for both, `crest.txt` reaches 0.23 in 2025 and 2026 and the maps 0.44. The gain in the median is then 0.21, with a standard error of 0.13, and the maps are better at 75% of the gauges. A score that also counts the floods favours them clearly in that comparison, too.
+- **Where they are good and where not** (2025 and 2026, efficiency):
 
-**How it was made.** 2,048 sets ran over the water years 2022 to 2024, with radar rain (MRMS) and with the same factors in the whole country. The score counted two things at 289 USGS gauges: how well the hourly flows fit, and how many of the flood days the run had in common with the gauge. These gauges aren't marked as regulated, get little snow, and drain 9 to 3,100 km². Seven of them have a large dam upstream all the same. The set in the file is one of the best, with rounded numbers.
+| Region | Gauges | `crest.txt` | `crest_regional.txt` |
+|-|-|-|-|
+| New England and Mid-Atlantic | 23 | 0.16 | 0.43 |
+| South Atlantic and eastern Gulf | 17 | 0.15 | 0.59 |
+| Great Lakes, Upper Mississippi, Red River of the North | 22 | 0.21 | 0.58 |
+| Ohio | 16 | 0.40 | 0.54 |
+| Tennessee | 10 | 0.31 | 0.62 |
+| Lower Mississippi | 13 | 0.35 | 0.60 |
+| Missouri | 8 | 0.47 | 0.58 |
+| Arkansas, White and Red Rivers | 15 | 0.17 | 0.33 |
+| Texas | 19 | -0.93 | 0.15 |
+| Rio Grande, Colorado, Great Basin | 12 | -17.6 | -1.6 |
+| Pacific Northwest | 3 | 0.53 | 0.75 |
+| California | 17 | -0.15 | -0.04 |
 
-**How it fits.** Both files ran with steps of 10 minutes and with each month's own evaporation map (see [Evaporation](#evaporation)). The efficiencies are medians over the gauges.
-
-| Water years 2022 to 2024 | `crest.txt` | `crest_calibrated.txt` |
-|-|-|-|
-| Efficiency at the 289 gauges of the calibration | 0.25 | 0.34 |
-| Flood days of these gauges that the run also had | 69% | 56% |
-| Flood days that only the run had, for each one of the gauge | 2.0 | 1.15 |
-| Efficiency at 731 other gauges, which played no part in it | 0.31 | 0.37 |
-| Flood days of these gauges that the run also had | 63% | 57% |
-| Flood days that only the run had, for each one of the gauge | 1.5 | 1.15 |
-
-- The gain is modest and doesn't hold everywhere: the calibrated set is better at 61% of the 731 other gauges. Among these, it is no better in the Missouri basin (0.44 for both, 30 gauges) and worse in the basins of the Arkansas, White and Red rivers (0.34 against 0.45, 47 gauges). In Texas both files are close to zero, and in the deserts of the Southwest both are far below it, `crest.txt` more so. One set for the whole country can't fit all of these.
-- It misses more floods than `crest.txt` and gives fewer false ones: about 40% fewer at the gauges of the calibration, a quarter fewer at the others.
-- All of this is from the three years that the calibration used, and from rivers that drain at most 3,100 km². At 46 larger ones, of 3,000 to 9,000 km², the efficiency was 0.27, against 0.17 with `crest.txt`. The set hasn't been tested on rivers that drain more than 10,000 km².
-- With steps of 5 minutes, and with the evaporation maps read as they are, which gives each month the map of the next one, the efficiency at the 289 gauges is 0.31, against 0.22 with `crest.txt` as it is.
-- The runs had no snow model. Where 15% or more of the precipitation falls as snow, the result is mixed: at 90 gauges, most of them in the West, both files fail (-0.49, against -0.39 with `crest.txt`), and at 21 others the calibrated set is better (0.34 against 0.28).
+- In the driest regions both files fail. Where a river hardly carries any water, small errors give very low efficiencies.
+- At 46 larger rivers, of 3,000 to 9,000 km², the efficiency was 0.55 in 2025 and 2026, against 0.22 with `crest.txt`, and the maps were better at 83% of them. With so few gauges the gain in the median is uncertain. These gauges had also helped to choose `alpha` for large rivers, though with the years 2022 to 2024. Rivers that drain more than 10,000 km² are hardly tested, because nearly all of them have dams above.
 
 **What to know**
 
-- `under` and `leaki` depend on the time step. These are for 5 minutes. For steps of 10 minutes, use `under=300` and `leaki=0.003`.
-- With `b=0.004`, the infiltration curve hardly plays a role any more: the soil takes up nearly all rain until it is full. The map holds another quantity than CREST expects (see [CREST's factors](#crests-factors)), and the search always went to its lowest `b`. (It went to its lowest `leaki`, too.) A larger soil store (`wm`) does what the larger `ke` does in `crest.txt`.
-- Use the set only with the corrected evaporation maps.
-- Don't start a run from states that were saved with `crest.txt`. With that file, the soil keeps its slow water for years. With the calibrated factors, this water would run off within a few months and raise the rivers. The file therefore has a states folder of its own, `states_crest_calibrated`.
-- The file leaves out the 453 gauges of `crest.txt` that lie outside the maps, in Alaska, the Caribbean, Hawaii and other Pacific islands, because the faster version stops at them.
+- **They belong to plain radar rain (MRMS, radar only).** The radar misses more rain the farther away it is, and the maps make up for a part of this with less evaporation: in the middle of the country `ke` is about 1.35 within 40 km of a radar and about 0.95 beyond 160 km. With rain from other sources they would give too much or too little water.
+- **There is no snow model.** Where 15% or more of the precipitation falls as snow, the maps don't raise the efficiency: at 48 such gauges it was -0.32 in 2025 and 2026, about as with `crest.txt` (-0.33). They gave fewer false floods there (2.1 instead of 4.6 for each real one), but also found fewer of the real ones (52% instead of 66%).
+- **Dams aren't in the model.** Below reservoirs the flows are those of a river without them. In a run of the whole country the median efficiency was only 0.26 at 1,311 gauges with at least a tenth of a year of flow stored above them (daily flows, water years 2022 to 2024). In dry land, where the potential evaporation is at least 1.5 times the precipitation, rivers below dams got 1.3 times their measured water (median of 430 gauges).
+- `under_usa.tif` and `leaki_usa.tif` depend on the time step. These are for 5 minutes and wrong for any other step.
+- **They are made for https://github.com/chrimerss/EF5** in its version of October 2026, and for the faster version of EF5 with which they were tested. A copy of the file, changed to use other rain files, dates, output settings and gauge positions, ran in both for one day of the whole country. The flows were the same to within 0.03 m³/s at 601 gauges. (With the positions in the file itself, the two programs put some gauges into different cells.) HyDROSLab's EF5 (d71621b) gives the rivers 1.4 times as much water, so the maps gain much less there. An earlier version of them had an efficiency of 0.32 in it, against 0.22 with `crest.txt`, at 223 of the gauges that it had learned from. In the faster version it was 0.68 against 0.30.
+- Use the maps only with the corrected evaporation maps. The file looks up the month anew each day (`FREQ=1d`), so each month gets its own map except on its last day.
+- Don't start a run from states that were saved with `crest.txt`. With that file the soil keeps its slow water for years. With the maps this water would run off within a few months and raise the rivers. The file therefore has a states folder of its own, `states_crest_regional`.
+- The file leaves out the 453 gauges of `crest.txt` that lie outside the maps, in Alaska, the Caribbean, Hawaii and other Pacific islands, because the faster version of EF5 stops at them.
 - As it is, the file writes no results. Like `crest.txt`, it has `outputts=false` at every gauge, and it asks for no grids, because the faster version lacks the two that `crest.txt` asks for. Set `output_grids`, or `outputts=true` at the gauges you want, before a run.

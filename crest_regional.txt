@@ -13,7 +13,7 @@ NAME=PRECIPRATE.YYYYMMDD.HHUU00.gz
 
 [PETForcing CLIMO]
 LOC=PET
-FREQ=1m
+FREQ=1d
 UNIT=mm/d
 NAME=PET_MM_usa.tif
 TYPE=TIF
@@ -46180,30 +46180,31 @@ gauge=462023120075200
 gauge=464646092052900
 
 [CrestParamSet ABRFC]
-wm_grid=crest_params/wm_usa.tif
-im_grid=crest_params/im_usa.tif
-fc_grid=crest_params/ksat_usa.tif
-b_grid=crest_params/b_usa.tif
+wm_grid=crest_regional_params/wm_usa.tif
+b_grid=crest_regional_params/b_usa.tif
+im_grid=crest_regional_params/im_usa.tif
+ke_grid=crest_regional_params/ke_usa.tif
+fc_grid=crest_regional_params/fc_usa.tif
 gauge=0
-wm=2.2
-b=0.004
-im=0.012
-ke=1.1
-fc=0.25
-iwu=75.0 
+wm=1.0
+b=1.0
+im=1.0
+ke=1.0
+fc=1.0
+iwu=75.0
 
 [kwparamset abrfc]
-under_grid=kw_params/ksat_usa.tif
-leaki_grid=kw_params/leaki_usa.tif
-alpha_grid=kw_params/alpha_usa.tif
-beta_grid=kw_params/beta_usa.tif
-alpha0_grid=kw_params/alpha0_usa.tif
+under_grid=crest_regional_params/under_usa.tif
+leaki_grid=crest_regional_params/leaki_usa.tif
+alpha_grid=crest_regional_params/alpha_usa.tif
+beta_grid=crest_regional_params/beta_usa.tif
+alpha0_grid=crest_regional_params/alpha0_usa.tif
 gauge=0
-alpha0=2.1
+alpha0=1.0
 alpha=1.0
 beta=1.0
-under=600
-leaki=0.0015
+under=1.0
+leaki=1.0
 th=10.0
 isu=00.0
 
@@ -46215,7 +46216,7 @@ BASIN=0
 PRECIP=MRMS
 PET=CLIMO
 OUTPUT=output_crest
-STATES=states_crest_calibrated
+STATES=states_crest_regional
 defaultparamsgauge=0
 PARAM_SET=Abrfc
 ROUTING_PARAM_Set=abrfc
